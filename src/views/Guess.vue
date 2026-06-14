@@ -1,10 +1,14 @@
 <template>
   <div class="guess-page">
-    <div v-if="!currentPost" class="empty-state">
+    <div v-if="!currentPost" class="empty-state empty-state-guess">
       <div class="icon">🤔</div>
       <h3>找不到这条短信</h3>
-      <p>可能已经被删除了，或者链接有误</p>
-      <router-link to="/gallery" class="btn btn-primary">回广场</router-link>
+      <p class="empty-desc">可能已经被删除了，或者链接有误，试试这些方向吧</p>
+      <div class="empty-actions">
+        <router-link to="/gallery" class="btn btn-primary">🏛️ 回到广场</router-link>
+        <router-link to="/wall" class="btn btn-secondary">🎨 去情书墙看看</router-link>
+        <router-link to="/" class="btn btn-secondary">🏠 回首页上传</router-link>
+      </div>
     </div>
 
     <div v-else class="guess-container">
@@ -322,6 +326,18 @@ onMounted(() => {
 .guess-page {
   max-width: 800px;
   margin: 0 auto;
+}
+
+.empty-state-guess .empty-desc {
+  margin-bottom: 2rem;
+  color: var(--text-light);
+}
+
+.empty-state-guess .empty-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .back-link {

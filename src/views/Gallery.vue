@@ -5,11 +5,15 @@
       <p>看看别人挂出来的短信，猜猜上下文是什么</p>
     </div>
 
-    <div v-if="allPosts.length === 0" class="empty-state">
+    <div v-if="allPosts.length === 0" class="empty-state empty-state-gallery">
       <div class="icon">📭</div>
       <h3>广场还空空的</h3>
-      <p>去情书墙挂出第一条短信，让大家猜猜看吧！</p>
-      <router-link to="/wall" class="btn btn-primary">去情书墙</router-link>
+      <p class="empty-desc">去情书墙挂出第一条短信，或者先去上传/加载示例数据吧！</p>
+      <div class="empty-actions">
+        <router-link to="/wall" class="btn btn-primary">🎨 去情书墙挂短信</router-link>
+        <router-link to="/" class="btn btn-secondary">📤 去上传短信</router-link>
+        <button class="btn btn-secondary" @click="loadDemoFromGallery">🎭 加载示例数据</button>
+      </div>
     </div>
 
     <div v-else class="posts-grid">
@@ -90,6 +94,8 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { store } from '@/store'
+import { generateDemoData } from '@/parsers'
+import { findLoveLetters } from '@/detectors'
 
 const allPosts = computed(() => {
   return [
@@ -173,6 +179,22 @@ function formatDate(timestamp) {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`
 }
 
+async function loadDemoFromGallery() {
+  store.processing = true
+  store.error = null
+  try {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    const conversations = generateDemoData()
+    store.setConversations(conversations)
+    const loveLetters = findLoveLetters(conversations)
+    store.setLoveLetters(loveLetters)
+  } catch (e) {
+    store.error = e.message
+  } finally {
+    store.processing = false
+  }
+}
+
 onMounted(() => {
 })
 </script>
@@ -181,6 +203,18 @@ onMounted(() => {
 .gallery-page {
   max-width: 1200px;
   margin: 0 auto;
+}
+
+.empty-state-gallery .empty-desc {
+  margin-bottom: 2rem;
+  color: var(--text-light);
+}
+
+.empty-state-gallery .empty-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .gallery-header {

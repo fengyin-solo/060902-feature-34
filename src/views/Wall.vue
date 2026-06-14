@@ -18,11 +18,15 @@
       </div>
     </div>
 
-    <div v-if="store.loveLetters.length === 0" class="empty-state">
+    <div v-if="store.loveLetters.length === 0" class="empty-state empty-state-wall">
       <div class="icon">💌</div>
       <h3>还没有情书哦</h3>
-      <p>先去首页上传短信备份，或者加载演示数据看看效果吧</p>
-      <router-link to="/" class="btn btn-primary">去上传</router-link>
+      <p class="empty-desc">先上传短信分析，或者看看示例效果、逛逛匿名广场吧</p>
+      <div class="empty-actions">
+        <router-link to="/" class="btn btn-primary">📤 去上传分析</router-link>
+        <button class="btn btn-secondary" @click="loadDemoFromWall">🎭 加载示例数据</button>
+        <router-link to="/gallery" class="btn btn-secondary">🏛️ 逛逛匿名广场</router-link>
+      </div>
     </div>
 
     <div v-else class="wall-container">
@@ -212,6 +216,8 @@
 <script setup>import { ref, computed, onMounted, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { store } from '@/store';
+import { generateDemoData } from '@/parsers';
+import { findLoveLetters } from '@/detectors';
 const router = useRouter();
 const wallCanvas = ref(null);
 const svgRef = ref(null);
@@ -380,6 +386,22 @@ function getTagClass(tag) {
  return 'tag-freq';
  return 'tag';
 }
+
+async function loadDemoFromWall() {
+ store.processing = true;
+ store.error = null;
+ try {
+ await new Promise(resolve => setTimeout(resolve, 800));
+ const conversations = generateDemoData();
+ store.setConversations(conversations);
+ const loveLetters = findLoveLetters(conversations);
+ store.setLoveLetters(loveLetters);
+ } catch (e) {
+ store.error = e.message;
+ } finally {
+ store.processing = false;
+ }
+}
 onMounted(() => {
  nextTick(() => {
  const container = wallCanvas.value;
@@ -394,6 +416,18 @@ onMounted(() => {
 <style scoped>
 .wall-page {
   position: relative;
+}
+
+.empty-state-wall .empty-desc {
+  margin-bottom: 2rem;
+  color: var(--text-light);
+}
+
+.empty-state-wall .empty-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .wall-header {
